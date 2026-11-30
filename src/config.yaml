@@ -4,13 +4,13 @@ external-ui: ./metacubexd
 allow-lan: false
 log-level: warning
 ipv6: false
-disable-keep-alive: true
-keep-alive-idle: 10
-keep-alive-interval: 60
+disable-keep-alive: false
+keep-alive-idle: 15
+keep-alive-interval: 30
 unified-delay: false
 tcp-concurrent: true
-geodata-loader: memconservative
-find-process-mode: off
+geodata-loader: standard
+find-process-mode: strict
 geo-auto-update: true
 geo-update-interval: 24
 etag-support: true
@@ -25,90 +25,94 @@ profile:
 
 tun:
   enable: true
-  stack: "gvisor"
+  stack: "system"
   device: "tun0"
   auto-route: true
   auto-detect-interface: true
   strict-route: true
+  dns-mode: hijack
+  dns-hijack:
+    - any:53
+    - tcp://any:53
 
 
 dns:
   enable: true
-  cache-algorithm: lru
-  listen: 0.0.0.0:1053
+  cache-algorithm: arc
+  cache-max-size: 8192
   ipv6: false
   enhanced-mode: fake-ip
   fake-ip-range: 198.18.0.1/16
   fake-ip-filter-mode: blacklist
   fake-ip-filter:
-    - GEOSITE,cn
-    - GEOSITE,googlefcm
     - GEOSITE,private
   nameserver:
-    - tls://119.29.29.29:853
-    - tls://223.5.5.5:853
+    - https://223.5.5.5/dns-query
 
 
 rules:
-  - GEOSITE,category-ads-all,REJECT
+  - GEOSITE,category-ads-all,🚫全球拦截🚫
+  - GEOSITE,category-doh,🚫全球拦截🚫
+  - DOMAIN-WILDCARD,update.*,🚫全球拦截🚫
 
-  - GEOSITE,cn,DIRECT
-  - GEOIP,cn,DIRECT,no-resolve
-  - GEOIP,private,DIRECT,no-resolve
+  - GEOSITE,cn,🌐全球直连🌐
+  - GEOSITE,googlefcm,🌐全球直连🌐
+  - GEOSITE,private,🌐全球直连🌐
 
-  - GEOSITE,googlefcm,DIRECT
-  - GEOSITE,private,DIRECT
+  - GEOIP,cn,🌐全球直连🌐,no-resolve
+  - GEOIP,private,🌐全球直连🌐,no-resolve
 
-  - DOMAIN-SUFFIX,trycloudflare.com,DIRECT
+  - GEOSITE,youtube,✨Gemini✨
+  - GEOSITE,spotify,✨Gemini✨
+  - GEOSITE,google-gemini,✨Gemini✨
 
-  - DOMAIN-SUFFIX,storage.googleapis.com,🌪️高速下载🌪️
-  - GEOSITE,category-netdisk-!cn,🌪️高速下载🌪️
-  - GEOSITE,youtube,🎶YouTube🎶
-
-  - GEOSITE,category-ai-!cn,🧠人工智能🧠
+  - GEOSITE,category-ai-!cn,🍥ChatGPT🍥
 
   - GEOSITE,category-cryptocurrency,🪙加密货币🪙
 
-  - GEOSITE,geolocation-!cn,📌节点选择📌
+  - GEOSITE,geolocation-!cn,⚡自动选择⚡
 
-  - GEOIP,cn,DIRECT
+  - GEOIP,cn,🌐全球直连🌐
 
-  - MATCH,📌节点选择📌
+  - MATCH,⚡自动选择⚡
 
 
 proxy-groups:
-  - name: 📌节点选择📌
-    type: select
-    filter: HK|香港|🇭🇰|US|美国|🇺🇸|JP|日本|🇯🇵
-    include-all-proxies: true
-    include-all-providers: true
-    proxies:
-      - ⚡自动选择⚡
-      - 🌪️高速下载🌪️
-
   - name: ⚡自动选择⚡
     type: url-test
-    url: https://www.google.com/generate_204
-    interval: 600
+    url: https://www.cloudflare.com/cdn-cgi/trace
+    expected-status: 404
+    interval: 1200
     lazy: false
-    expected-status: 204
-    timeout: 3000
+    timeout: 5000
     max-failed-times: 3
-    tolerance: 50
-    exclude-filter: KR|韩国|🇰🇷
+    tolerance: 500
     include-all-proxies: true
     include-all-providers: true
     proxies: [ ]
 
-  - name: 🧠人工智能🧠
+  - name: ✨Gemini✨
+    type: url-test
+    url: https://notebooklm.google.com
+    expected-status: 301
+    interval: 1200
+    lazy: false
+    timeout: 5000
+    max-failed-times: 3
+    tolerance: 500
+    include-all-proxies: true
+    include-all-providers: true
+    proxies: [ ]
+
+  - name: 🍥ChatGPT🍥
     type: url-test
     url: https://api.openai.com/v1/models
-    interval: 600
-    lazy: true
     expected-status: 401
-    timeout: 3000
+    interval: 1200
+    lazy: false
+    timeout: 5000
     max-failed-times: 3
-    tolerance: 50
+    tolerance: 500
     include-all-proxies: true
     include-all-providers: true
     proxies: [ ]
@@ -117,48 +121,37 @@ proxy-groups:
     type: url-test
     url: https://api.binance.com/api/v3/ping
     expected-status: 200
-    interval: 600
-    lazy: true
-    timeout: 3000
+    interval: 1200
+    lazy: false
+    timeout: 5000
     max-failed-times: 3
-    tolerance: 50
-    exclude-filter: US|美国|🇺🇸
+    tolerance: 500
     include-all-proxies: true
     include-all-providers: true
     proxies: [ ]
 
-  - name: 🎶YouTube🎶
-    type: url-test
-    url: https://one.google.com
-    expected-status: 302
-    interval: 600
-    lazy: true
-    timeout: 3000
-    max-failed-times: 3
-    exclude-filter: KR|韩国|🇰🇷
+  - name: 🌐全球直连🌐
+    type: select
     include-all-proxies: true
     include-all-providers: true
-    proxies: [ ]
+    proxies:
+      - DIRECT
+      - PASS
 
-  - name: 🌪️高速下载🌪️
-    type: load-balance
-    strategy: round-robin
-    url: https://www.google.com/generate_204
-    expected-status: 204
-    interval: 600
-    timeout: 3000
-    max-failed-times: 3
+  - name: 🚫全球拦截🚫
+    type: select
     include-all-proxies: true
     include-all-providers: true
-    proxies: [ ]
-
+    proxies:
+      - REJECT
+      - PASS
 
 proxy-providers:
   provider:
     type: http
     url:
     path:
-    interval: 10800
+    interval: 7200
     size-limit: 0
     header:
       User-Agent:
@@ -166,8 +159,8 @@ proxy-providers:
     exclude-filter: KR|韩国|🇰🇷
     health-check:
       enable: true
-      url: https://www.google.com/generate_204
-      interval: 600
-      timeout: 3000
-      lazy: true
-      expected-status: 204
+      url: https://www.cloudflare.com/cdn-cgi/trace
+      expected-status: 404
+      interval: 1200
+      timeout: 5000
+      lazy: false
