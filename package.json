@@ -14,7 +14,8 @@
   "dependencies": {
     "@cfworker/web": "^5.0.6",
     "js-yaml": "^4.1.0",
-    "particles.js": "^2.0.0"
+    "particles.js": "^2.0.0",
+    "yaml": "^2.9.1"
   },
   "type": "module"
 }
