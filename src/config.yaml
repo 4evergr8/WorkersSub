@@ -53,7 +53,6 @@ dns:
 rules:
   - GEOSITE,category-ads-all,🚫全球拦截🚫
   - GEOSITE,category-doh,🚫全球拦截🚫
-  - DOMAIN-WILDCARD,update.*,🚫全球拦截🚫
 
   - GEOSITE,cn,🌐全球直连🌐
   - GEOSITE,googlefcm,🌐全球直连🌐
@@ -63,12 +62,9 @@ rules:
   - GEOIP,private,🌐全球直连🌐,no-resolve
 
   - GEOSITE,youtube,✨Gemini✨
-  - GEOSITE,spotify,✨Gemini✨
   - GEOSITE,google-gemini,✨Gemini✨
 
   - GEOSITE,category-ai-!cn,🍥ChatGPT🍥
-
-  - GEOSITE,category-cryptocurrency,🪙加密货币🪙
 
   - GEOSITE,geolocation-!cn,⚡自动选择⚡
 
@@ -79,55 +75,54 @@ rules:
 
 proxy-groups:
   - name: ⚡自动选择⚡
-    type: url-test
+    type: smart
     url: https://www.cloudflare.com/cdn-cgi/trace
     expected-status: 404
     interval: 1200
     lazy: false
     timeout: 5000
     max-failed-times: 3
-    tolerance: 500
+    tolerance: 50
     include-all-proxies: true
     include-all-providers: true
+    prefer-asn: false
+    uselightgbm: true
+    collectdata: false
+    sample-rate: 1
     proxies: [ ]
 
   - name: ✨Gemini✨
-    type: url-test
+    type: smart
     url: https://notebooklm.google.com
     expected-status: 301
     interval: 1200
     lazy: false
     timeout: 5000
     max-failed-times: 3
-    tolerance: 500
+    tolerance: 50
     include-all-proxies: true
     include-all-providers: true
+    prefer-asn: false
+    uselightgbm: true
+    collectdata: false
+    sample-rate: 1
     proxies: [ ]
 
   - name: 🍥ChatGPT🍥
-    type: url-test
+    type: smart
     url: https://api.openai.com/v1/models
     expected-status: 401
     interval: 1200
     lazy: false
     timeout: 5000
     max-failed-times: 3
-    tolerance: 500
+    tolerance: 50
     include-all-proxies: true
     include-all-providers: true
-    proxies: [ ]
-
-  - name: 🪙加密货币🪙
-    type: url-test
-    url: https://api.binance.com/api/v3/ping
-    expected-status: 200
-    interval: 1200
-    lazy: false
-    timeout: 5000
-    max-failed-times: 3
-    tolerance: 500
-    include-all-proxies: true
-    include-all-providers: true
+    prefer-asn: false
+    uselightgbm: true
+    collectdata: false
+    sample-rate: 1
     proxies: [ ]
 
   - name: 🌐全球直连🌐
@@ -156,11 +151,10 @@ proxy-providers:
     header:
       User-Agent:
         - "clash.meta"
-    exclude-filter: KR|韩国|🇰🇷
     health-check:
       enable: true
       url: https://www.cloudflare.com/cdn-cgi/trace
       expected-status: 404
       interval: 1200
-      timeout: 5000
+      timeout: 3000
       lazy: false
